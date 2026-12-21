@@ -2,7 +2,7 @@
 
 import { timingSafeEqual } from "node:crypto";
 import { redirect } from "next/navigation";
-import { startAdminPreview, endAdminPreview } from "../../lib/admin/session";
+import { startAdminPreview, endAdminPreview } from "../../../lib/admin/session";
 
 export async function login(formData: FormData) {
   const supplied = Buffer.from(String(formData.get("password") || ""));

@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { productPrice as price, type Product } from "./lib/products";
 import { usePersistedState } from "./lib/use-persisted-state";
+import type { WebsiteContent } from "./sanity/defaults";
+import TrustVideos from "./components/trust-videos";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -71,10 +73,23 @@ function validOrders(data: unknown, products: Product[]): Order[] {
 function Bottle({
   product,
   small = false,
+  brandName = "MANA MART",
 }: {
   product: Product;
   small?: boolean;
+  brandName?: string;
 }) {
+  if (product.imageUrl)
+    return (
+      <div className={`product-photo ${small ? "small" : ""}`}>
+        <Image
+          src={product.imageUrl}
+          alt={product.imageAlt || product.name}
+          fill
+          sizes={small ? "80px" : "(max-width: 600px) 45vw, 25vw"}
+        />
+      </div>
+    );
   return (
     <div
       className={`bottle-stage ${small ? "small" : ""}`}
@@ -90,7 +105,7 @@ function Bottle({
           <div className="oil" />
           <div className="bottle-label">
             <span className="bottle-brand">
-              <Leaf size={12} /> MANA MART
+              <Leaf size={12} /> {brandName}
             </span>
             <span className="label-line" />
             <span className="label-small">SLOWLY PRESSED. SIMPLY GOOD.</span>
@@ -110,10 +125,13 @@ function Bottle({
 function App({
   currentYear,
   products,
+  content,
 }: {
   currentYear: number;
   products: Product[];
+  content: WebsiteContent;
 }) {
+  const { settings, home } = content;
   const validateCart = useCallback(
     (data: unknown) => validCart(data, products),
     [products],
@@ -280,7 +298,7 @@ function App({
             key={`${item.id}-${item.size}-${item.plan}`}
           >
             <div className="cart-bottle">
-              <Bottle product={p} small />
+              <Bottle product={p} small brandName={settings.brandName} />
             </div>
             <div className="cart-item-info">
               <h3>{p.name}</h3>
@@ -347,7 +365,7 @@ function App({
         Skip to shop
       </a>
       <div className="announcement">
-        <span>A little closer to nature. A little better every day.</span>
+        <span>{settings.announcement}</span>
         <span className="announcement-right">
           Complimentary delivery above ₹999 <ArrowUpRight size={12} />
         </span>
@@ -358,7 +376,8 @@ function App({
             <Sprout size={24} strokeWidth={1.3} />
           </span>
           <span>
-            MANA MART<small>NATURALLY, YOURS.</small>
+            {settings.brandName}
+            <small>{settings.tagline}</small>
           </span>
         </a>
         <nav className={menu ? "open" : ""} aria-label="Main navigation">
@@ -401,44 +420,40 @@ function App({
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">
-              <span className="little-line" /> GOODNESS, IN ITS SIMPLEST FORM
+              <span className="little-line" /> {home.hero.eyebrow}
             </span>
             <h1>
-              Nature did
+              <span style={{ whiteSpace: "pre-line" }}>{home.hero.title}</span>
               <br />
-              the hard part.
-              <br />
-              <em>We kept it pure.</em>
+              <em>{home.hero.emphasis}</em>
             </h1>
-            <p>
-              Thoughtfully pressed oils for the food you love
-              <br className="desktop-br" /> and the people you cook it for.
-            </p>
+            <p>{home.hero.description}</p>
             <a className="button primary" href="#shop">
-              Find your everyday oil <ArrowUpRight size={18} />
+              {home.hero.buttonLabel} <ArrowUpRight size={18} />
             </a>
             <div className="hero-footnote">
               <span className="mini-leaf">
                 <Leaf size={17} />
               </span>
               <span>
-                Simple ingredients. A slower process.
+                {home.hero.footnote}
                 <br />
-                <strong>A little more care in every drop.</strong>
+                <strong>{home.hero.footnoteEmphasis}</strong>
               </span>
             </div>
           </div>
           <div className="hero-image">
             <Image
-              src="/images/hero.webp"
-              alt="Golden cooking oils in glass bottles, with seeds and soft botanical shadows"
+              src={home.hero.imageUrl || "/images/hero.webp"}
+              alt={
+                home.hero.imageAlt ||
+                "Golden cooking oils in glass bottles, with seeds and soft botanical shadows"
+              }
               fill
               sizes="(max-width: 600px) 100vw, 50vw"
               preload
             />
-            <span className="image-caption">
-              FROM A GOOD SEED, TO A GOOD MEAL.
-            </span>
+            <span className="image-caption">{home.hero.imageCaption}</span>
             <div className="round-stamp">
               <Leaf size={19} strokeWidth={1.2} />
               <span>
@@ -468,16 +483,12 @@ function App({
         <section className="shop section-wrap" id="shop">
           <div className="section-heading">
             <div>
-              <span className="eyebrow">A GOOD PLACE TO BEGIN</span>
+              <span className="eyebrow">{home.shop.eyebrow}</span>
               <h2>
-                Your kitchen. <em>Our everyday essentials.</em>
+                {home.shop.title} <em>{home.shop.emphasis}</em>
               </h2>
             </div>
-            <span className="section-aside">
-              Four simple oils.
-              <br />
-              So many good things to make.
-            </span>
+            <span className="section-aside">{home.shop.description}</span>
           </div>
           <div className="product-grid">
             {!products.length && (
@@ -497,7 +508,7 @@ function App({
                         ? "PANTRY ESSENTIAL"
                         : "COLD PRESSED"}
                   </span>
-                  <Bottle product={p} />
+                  <Bottle product={p} brandName={settings.brandName} />
                   <span className={`seed-decoration seed-${p.id}`}>
                     {p.id === "groundnut"
                       ? "◒ ◓"
@@ -575,33 +586,16 @@ function App({
             </span>
           </div>
           <div className="story-copy">
-            <span className="eyebrow">LESS PROCESS. MORE PURPOSE.</span>
+            <span className="eyebrow">{home.story.eyebrow}</span>
             <h2>
-              Nothing to hide.
+              {home.story.title}
               <br />
-              <em>Just something good.</em>
+              <em>{home.story.emphasis}</em>
             </h2>
-            <p>
-              We believe the best things in your kitchen start with simple
-              ingredients and a little patience. Our vision is oil that stays
-              close to the seed it came from.
-            </p>
+            <p>{home.story.description}</p>
             <div className="story-points">
-              {[
-                [
-                  "Start with the seed",
-                  "A thoughtful beginning for every bottle.",
-                ],
-                [
-                  "Take the slower route",
-                  "Gentle pressing. No hurry to the finish.",
-                ],
-                [
-                  "Make everyday feel good",
-                  "From the first tadka to the last shared bite.",
-                ],
-              ].map(([title, text], i) => (
-                <div key={title}>
+              {home.story.points.map(({ _key, title, text }, i) => (
+                <div key={_key}>
                   <span>0{i + 1}</span>
                   <div>
                     <h3>{title}</h3>
@@ -612,9 +606,10 @@ function App({
             </div>
           </div>
         </section>
+        <TrustVideos videos={content.videos} heading={home.videos} />
         <section className="ritual section-wrap" id="plans">
           <div className="ritual-top">
-            <span className="eyebrow">ONE LESS THING ON YOUR LIST</span>
+            <span className="eyebrow">{home.monthly.eyebrow}</span>
             <span className="pill">
               <Leaf size={13} /> A LITTLE ROUTINE. A LOT OF GOOD.
             </span>
@@ -622,15 +617,11 @@ function App({
           <div className="ritual-content">
             <div>
               <h2>
-                Good oil.
+                {home.monthly.title}
                 <br />
-                <em>Right on time.</em>
+                <em>{home.monthly.emphasis}</em>
               </h2>
-              <p>
-                Make room for a little ritual. Choose your oil, and
-                <br className="desktop-br" /> we’ll keep your kitchen in good
-                company.
-              </p>
+              <p>{home.monthly.description}</p>
               <button
                 className="button primary"
                 disabled={!products.length}
@@ -641,7 +632,7 @@ function App({
                   setSelected(first);
                 }}
               >
-                Build your monthly ritual <ArrowUpRight size={18} />
+                {home.monthly.buttonLabel} <ArrowUpRight size={18} />
               </button>
             </div>
             <div className="ritual-card">
@@ -670,33 +661,16 @@ function App({
         </section>
         <section className="faq section-wrap">
           <div>
-            <span className="eyebrow">A FEW THINGS, SIMPLY ANSWERED</span>
+            <span className="eyebrow">{home.faq.eyebrow}</span>
             <h2>
-              A little more
+              {home.faq.title}
               <br />
-              <em>peace of mind.</em>
+              <em>{home.faq.emphasis}</em>
             </h2>
           </div>
           <div className="faq-list">
-            {[
-              [
-                "Where will you deliver?",
-                "We’re planning to begin in Andhra Pradesh and Telangana. The prototype accepts regional pincodes for testing; actual delivery coverage will be confirmed before launch.",
-              ],
-              [
-                "Can I order without a monthly plan?",
-                "Of course. Every oil is available as a one-time purchase. Choose a monthly plan only when it suits your kitchen.",
-              ],
-              [
-                "How does the monthly ritual work?",
-                "Choose an oil and bottle size, then select monthly delivery in the product details. This prototype shows a 5% saving. It does not create a payment mandate or charge you.",
-              ],
-              [
-                "Is this store accepting real orders?",
-                "This is a design prototype. All products, claims, packaging and prices are examples. Checkout creates a demo order on this browser only; no money is collected and nothing is shipped.",
-              ],
-            ].map(([q, a]) => (
-              <details key={q}>
+            {home.faq.items.map(({ _key, question: q, answer: a }) => (
+              <details key={_key}>
                 <summary>
                   {q}
                   <Plus size={17} />
@@ -708,9 +682,9 @@ function App({
         </section>
         <section className="closing">
           <Leaf size={24} strokeWidth={1} />
-          <p>A good meal starts with a little care.</p>
+          <p>{home.closing.title}</p>
           <a href="#shop">
-            Bring some home <ArrowRight size={16} />
+            {home.closing.buttonLabel} <ArrowRight size={16} />
           </a>
         </section>
       </main>
@@ -721,14 +695,11 @@ function App({
               <Sprout size={24} />
             </span>
             <span>
-              MANA MART<small>NATURALLY, YOURS.</small>
+              {settings.brandName}
+              <small>{settings.tagline}</small>
             </span>
           </a>
-          <span>
-            Good seeds. Simple oils.
-            <br />
-            Everyday moments, made better.
-          </span>
+          <span>{settings.footerMessage}</span>
           <div>
             <a href="#shop">Shop oils</a>
             <a href="#story">Our way</a>
@@ -739,8 +710,10 @@ function App({
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {currentYear} Mana Mart · Logo placeholder</span>
-          <span>Made with care. Designed for everyday.</span>
+          <span>
+            © {currentYear} {settings.brandName} · Logo placeholder
+          </span>
+          <span>{settings.footerNote}</span>
         </div>
         <p className="prototype-disclaimer">
           DESIGN PROTOTYPE · No real payments or shipments. Demo orders are
@@ -795,21 +768,22 @@ function App({
             {selected && (
               <div className="product-detail">
                 <div className={`detail-visual product-${selected.id}`}>
-                  <Bottle product={selected} />
+                  <Bottle product={selected} brandName={settings.brandName} />
                 </div>
                 <div>
                   <span className="eyebrow">{selected.tag}</span>
                   <h2 id="dialog-title">{selected.name}</h2>
                   <p>
-                    {selected.note} A sample cold-pressed oil for your everyday
-                    kitchen.
+                    {selected.description ||
+                      `${selected.note} A sample cold-pressed oil for your everyday kitchen.`}
                   </p>
                   <p className="allergen">
-                    {selected.id === "groundnut"
-                      ? "Allergen information: contains peanuts."
-                      : selected.id === "sesame"
-                        ? "Allergen information: contains sesame."
-                        : "Check final product packaging for ingredients and allergen information."}
+                    {selected.allergenNote ||
+                      (selected.id === "groundnut"
+                        ? "Allergen information: contains peanuts."
+                        : selected.id === "sesame"
+                          ? "Allergen information: contains sesame."
+                          : "Check final product packaging for ingredients and allergen information.")}
                   </p>
                   <label className="field">
                     Bottle size

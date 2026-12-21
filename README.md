@@ -31,6 +31,12 @@ Run `npm run check:supabase` to verify the live public catalogue and anonymous a
 
 Documented commerce examples include [Ruggable](https://vercel.com/customers/how-ruggable-saw-more-organic-clicks-by-optimizing-their-frontend), [Sonos](https://vercel.com/customers/how-sonos-amplified-their-devex) and [Cozey](https://vercel.com/customers/how-cozey-turns-its-operators-into-software-builders-on-vercel). Their case studies describe Next.js on Vercel. Vite is also valid commerce tooling: [Shopify documented using it for Hydrogen](https://shopify.engineering/developer-experience-with-hydrogen-and-vite). Vercel is hosting; Next.js is the application framework; Vite is build tooling. This choice fits the planned custom store and does not by itself implement production commerce or guarantee search rankings.
 
+## Website content editor
+
+Sanity Studio is embedded at `/studio` and uses Sanity account login. Editable content includes homepage sections, brand/footer copy, product marketing/photos and trust videos. Commerce data remains in Supabase. Six starter content documents and the existing hero image have been added to project `cu3x3xgr` / dataset `production`. See the [short editor guide](docs/sanity-editor.md).
+
+Run `npm run check:sanity` for published-content checks and `npm run sanity:typegen` after editing CMS schemas/queries. Private draft previews require a server-only `SANITY_API_READ_TOKEN`; published-content editing and updates do not. Do not prefix that token with `NEXT_PUBLIC_` or store it in Sanity documents.
+
 ## Store features
 
 - Four illustrative products: groundnut ₹449, sesame ₹599, coconut ₹549, sunflower ₹399 per litre.

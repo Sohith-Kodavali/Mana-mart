@@ -12,8 +12,8 @@ import {
   Users,
   IndianRupee,
 } from "lucide-react";
-import { requireAdminPreview } from "../../lib/admin/session";
-import { getCatalogue } from "../../lib/supabase/catalogue";
+import { requireAdminPreview } from "../../../lib/admin/session";
+import { getCatalogue } from "../../../lib/supabase/catalogue";
 import { logout } from "./actions";
 
 const sales = [32, 48, 38, 65, 52, 78, 60, 68, 49, 83, 74, 95];
@@ -49,6 +49,7 @@ export default async function AdminPage() {
         </Link>
         <span className="admin-eyebrow">STORE WORKSPACE</span>
         <nav aria-label="Admin navigation">
+        <a href="/studio"><Film size={18} /> Website content</a>
           <a href="#overview">
             <LayoutDashboard size={18} /> Overview
           </a>

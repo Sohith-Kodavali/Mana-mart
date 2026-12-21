@@ -7,6 +7,10 @@ export type Product = {
   seed: string;
   tag: string;
   variants: { size: number; price: number }[];
+  description?: string;
+  allergenNote?: string;
+  imageUrl?: string;
+  imageAlt?: string;
 };
 
 // Used only when Supabase environment variables are absent in a design preview.

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Leaf, LockKeyhole, ArrowRight } from "lucide-react";
-import { isAdminPreview } from "../../../lib/admin/session";
+import { isAdminPreview } from "../../../../lib/admin/session";
 import { login } from "../actions";
 import SubmitButton from "../submit-button";
 
