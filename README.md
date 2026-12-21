@@ -23,7 +23,9 @@ The storefront migrated from Vite to Next.js for pre-rendered content, page meta
 
 Seven tables cover products, bottle variants, private inventory, profiles, addresses, orders and order items. RLS and explicit grants protect each table. Customers can access only their own profiles, addresses and order history; prices, inventory and order/payment writes remain server-only. The current four oils and twelve variants are sample data. No actual stock or real orders have been entered.
 
-Browser/server auth client helpers and account-route session refresh plumbing are prepared. Customer sign-in screens, checkout persistence, admin authorization/screens, payments, shipping and monthly-plan execution are not implemented. See [setup and checks](docs/supabase-setup.md) and the [short website scope, including trust videos](docs/website-scope.md).
+Browser/server auth client helpers and account-route session refresh plumbing are prepared. A password-gated admin preview is available at `/admin` (temporary password `2026`), with catalogue browsing and clearly labelled sample analytics/orders. It grants no Supabase admin privileges and cannot modify real records. Customer sign-in screens, checkout persistence, production admin authorization/editing, payments, shipping and monthly-plan execution are not implemented. See [setup and checks](docs/supabase-setup.md) and the [short website scope, including trust videos](docs/website-scope.md).
+
+The admin preview checks its password in a Server Action and uses a signed, two-hour HttpOnly session cookie. `postinstall`/`prebuild` generate an ignored server-only signing key so deployments need no extra variables for this preview. Optional server-only `ADMIN_PREVIEW_PASSWORD` and `ADMIN_SESSION_SECRET` override the defaults. The shared preview password is intentionally temporary; real customer/admin access will use individual accounts and trusted roles.
 
 Run `npm run check:supabase` to verify the live public catalogue and anonymous access restrictions. Transactional customer-isolation checks live in `supabase/tests/access-control.sql`; they run through the management connection and roll back all fixtures.
 

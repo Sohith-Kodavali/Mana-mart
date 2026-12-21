@@ -18,6 +18,7 @@ playwright-report
 dist
 dist-ssr
 .next/
+.generated/
 .vercel/
 out/
 *.tsbuildinfo

@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/generate-admin-secret.mjs",
+    "predev": "node scripts/generate-admin-secret.mjs",
+    "prebuild": "node scripts/generate-admin-secret.mjs",
     "dev": "next dev --port 5173",
     "build": "next build",
     "start": "next start --port 5173",
@@ -16,6 +19,7 @@
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.121.0",
+    "jose": "6.3.1",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "react": "^19.3.1",

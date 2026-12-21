@@ -8,6 +8,10 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   let response = NextResponse.next({ request });
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
   if (!url || !key) return response;
   const supabase = createServerClient<Database>(url, key, {
     cookies: {

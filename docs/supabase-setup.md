@@ -25,4 +25,4 @@ Security advisors report no findings. Performance advisors reported only unused 
 
 ## Still to connect
 
-Customer-facing authentication, production site/redirect URLs and email delivery, real account/order flows, admin identity and authorization, inventory workflow, Razorpay, shipping, notifications and monthly-plan scheduling. Existing browser demo orders are never imported as real or paid orders. No fabricated customer data, reviews or videos were added.
+Customer-facing authentication, production site/redirect URLs and email delivery, real account/order flows, production admin identity and authorization, inventory workflow, Razorpay, shipping, notifications and monthly-plan scheduling. Existing browser demo orders are never imported as real or paid orders. No sample customer identities or orders were stored in the database. The `/admin` preview displays explicitly labelled static sample orders/analytics and uses its own temporary password gate; this does not grant database privileges. No reviews or videos were fabricated.
