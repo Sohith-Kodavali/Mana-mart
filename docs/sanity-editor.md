@@ -32,10 +32,10 @@ Names, prices, bottle sizes, inventory, order/customer records, payment status a
 
 ## Private previews
 
-`SANITY_API_READ_TOKEN` is a Viewer token stored only in local/hosting environment variables. It is not a public variable and is never committed. The local preview token expires on **21 March 2027**; replace it in the relevant environment before expiry.
+`SANITY_API_READ_TOKEN` is a Viewer token stored only in local/hosting environment variables. It is not a public variable and is never committed. Separate local and production preview tokens expire on **21 March 2027**; replace them in the relevant environment before expiry. The production token is stored as a sensitive Vercel environment variable, not in Git.
 
 `/api/draft-mode/enable` uses Sanity's preview-secret verification. No visitor can turn on draft mode by simply opening the route. Draft requests use a server-only token and `browserToken: false`. A short-lived server event relay refreshes the preview without giving the token to the browser. The Studio's own authenticated account handles content writes.
 
-Publishing and published-content updates work without the preview token. Before the same capability is enabled on Vercel, save a separately labelled server-only Viewer token as `SANITY_API_READ_TOKEN` in that project's production environment and redeploy. Authorization to the Vercel CLI is required to perform that hosting change automatically.
+Publishing and published-content updates work without the preview token. Production preview access has been configured on Vercel using its separately labelled Viewer token. The two public Supabase connection variables are also configured in production, so the live catalogue reads Supabase rather than relying on the design-preview fallback. Redeploy after replacing environment variables.
 
 The screenshot showed a Growth trial. This setup does not depend on scheduled publishing or paid editor roles; no paid upgrade or billing change was made.

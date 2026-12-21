@@ -153,7 +153,13 @@ function App({
   const [panel, setPanel] = useState<
     "cart" | "checkout" | "account" | "success" | null
   >(null);
-  const [selected, setSelected] = useState<Product | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected =
+    products.find((product) => product.id === selectedId) ?? null;
+  const setSelected = useCallback(
+    (product: Product | null) => setSelectedId(product?.id ?? null),
+    [],
+  );
   const [sizes, setSizes] = useState<Record<string, number>>({});
   const [plans, setPlans] = useState<Record<string, boolean>>({});
   const [toast, setToast] = useState("");
