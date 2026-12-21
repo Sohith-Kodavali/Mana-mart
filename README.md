@@ -13,11 +13,19 @@ Open http://127.0.0.1:5173. Use `npm run build` followed by `npm start` for prod
 
 ## Deploy the prototype
 
-Import `Sohith-Kodavali/Mana-mart` into Vercel. Choose the Next.js framework, install with `npm ci`, and build with `npm run build`. Keep the standard Next.js output (`.next`); do not select `dist`. The checked-in `vercel.json` sets these values, including overriding an earlier Vite preset. Node.js 24 is suitable. No environment variables or external integrations are required for this prototype. Other hosts must support a Next.js server, rather than uploading the build as static files.
+Import `Sohith-Kodavali/Mana-mart` into Vercel. Choose the Next.js framework, install with `npm ci`, and build with `npm run build`. Keep the standard Next.js output (`.next`); do not select `dist`. The checked-in `vercel.json` sets these values, including overriding an earlier Vite preset. Node.js 24 is suitable. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the hosting environment before building to connect the catalogue. See `.env.example`; actual values belong in ignored `.env.local` locally, never Git. Other hosts must support a Next.js server, rather than uploading the build as static files.
 
 ## Framework choice
 
-The storefront migrated from Vite to Next.js for pre-rendered content, page metadata, responsive image optimization and a place for future server-side payment and database endpoints. Cart and demo order history remain browser-local and survive the migration. No payment or database service has been connected.
+The storefront migrated from Vite to Next.js for pre-rendered content, page metadata, responsive image optimization and a place for future server-side payment endpoints. The catalogue now reads published products and active bottle variants from Supabase, with a 60-second public-data cache. Cart and demo order history remain browser-local. Without either Supabase environment variable, design previews use the sample catalogue. Partial configuration or database errors show an error state instead of silently substituting prices. Session and account records are never placed in the public catalogue cache.
+
+## Supabase foundation
+
+Seven tables cover products, bottle variants, private inventory, profiles, addresses, orders and order items. RLS and explicit grants protect each table. Customers can access only their own profiles, addresses and order history; prices, inventory and order/payment writes remain server-only. The current four oils and twelve variants are sample data. No actual stock or real orders have been entered.
+
+Browser/server auth client helpers and account-route session refresh plumbing are prepared. Customer sign-in screens, checkout persistence, admin authorization/screens, payments, shipping and monthly-plan execution are not implemented. See [setup and checks](docs/supabase-setup.md) and the [short website scope, including trust videos](docs/website-scope.md).
+
+Run `npm run check:supabase` to verify the live public catalogue and anonymous access restrictions. Transactional customer-isolation checks live in `supabase/tests/access-control.sql`; they run through the management connection and roll back all fixtures.
 
 Documented commerce examples include [Ruggable](https://vercel.com/customers/how-ruggable-saw-more-organic-clicks-by-optimizing-their-frontend), [Sonos](https://vercel.com/customers/how-sonos-amplified-their-devex) and [Cozey](https://vercel.com/customers/how-cozey-turns-its-operators-into-software-builders-on-vercel). Their case studies describe Next.js on Vercel. Vite is also valid commerce tooling: [Shopify documented using it for Hydrogen](https://shopify.engineering/developer-experience-with-hydrogen-and-vite). Vercel is hosting; Next.js is the application framework; Vite is build tooling. This choice fits the planned custom store and does not by itself implement production commerce or guarantee search rankings.
 
@@ -33,7 +41,7 @@ Documented commerce examples include [Ruggable](https://vercel.com/customers/how
 
 ## Prototype boundaries
 
-No Razorpay, Supabase, login, courier, real billing or automatic renewals. Orders are local to the browser and contain only the entered name, selected products and totals. Address, email and phone are not retained. Use fictional data. Prices, product claims, packaging and planned subscription benefits are illustrative. Pincode prefixes approximate the launch region and are not courier serviceability checks. The display name is Mana Mart. The project identifier uses the supplied spelling, MENEMART (menemart). The logo remains a placeholder.
+No Razorpay, customer login UI, courier, real billing or automatic renewals. Supabase currently supplies the sample catalogue. Demo orders remain local to the browser and contain only the entered name, selected products and totals. The demo checkout does not retain address, email or phone. Use fictional data. Prices, product claims, packaging and planned subscription benefits are illustrative. Pincode prefixes approximate the launch region and are not courier serviceability checks. The display name is Mana Mart. The project identifier uses the supplied spelling, MENEMART (menemart). The logo remains a placeholder.
 
 Production will need server-authoritative prices, stock reservations, payment verification and webhook handling, customer authentication and row-level access controls, real courier coverage, subscription scheduling, approved product/label content and policy pages.
 

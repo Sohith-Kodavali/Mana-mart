@@ -10,9 +10,12 @@
     "typecheck": "tsc --noEmit",
     "lint": "oxlint",
     "test": "playwright test",
+    "check:supabase": "node scripts/check-supabase.mjs",
     "preview": "next start --port 5173"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "lucide-react": "^1.94.0",
     "next": "^16.5.3",
     "react": "^19.3.1",

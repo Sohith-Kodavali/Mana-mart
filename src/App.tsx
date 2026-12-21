@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { productPrice as price, type Product } from "./lib/products";
 import { usePersistedState } from "./lib/use-persisted-state";
 import {
   ArrowUpRight,
@@ -23,15 +24,6 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-type Product = {
-  id: string;
-  name: string;
-  note: string;
-  price: number;
-  color: string;
-  seed: string;
-  tag: string;
-};
 type CartItem = { id: string; size: number; qty: number; plan: boolean };
 type Order = {
   id: string;
@@ -40,64 +32,26 @@ type Order = {
   items: CartItem[];
   name: string;
 };
-const products: Product[] = [
-  {
-    id: "groundnut",
-    name: "Groundnut oil",
-    note: "Nutty, familiar & made for everyday cooking.",
-    price: 449,
-    color: "#c6a267",
-    seed: "GROUNDNUT",
-    tag: "THE EVERYDAY FAVOURITE",
-  },
-  {
-    id: "sesame",
-    name: "Sesame oil",
-    note: "Rich, aromatic & a little taste of tradition.",
-    price: 599,
-    color: "#b6a174",
-    seed: "SESAME",
-    tag: "ROOTED IN TRADITION",
-  },
-  {
-    id: "coconut",
-    name: "Coconut oil",
-    note: "Light, mellow & beautifully versatile.",
-    price: 549,
-    color: "#b7bd9d",
-    seed: "COCONUT",
-    tag: "A PANTRY ESSENTIAL",
-  },
-  {
-    id: "sunflower",
-    name: "Sunflower oil",
-    note: "A delicate flavour for your daily favourites.",
-    price: 399,
-    color: "#dbbc70",
-    seed: "SUNFLOWER",
-    tag: "LIGHT & LOVELY",
-  },
-];
 const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const price = (p: Product, size: number, plan: boolean) =>
-  Math.round(p.price * size * (plan ? 0.95 : 1));
 const emptyCart: CartItem[] = [];
 const emptyOrders: Order[] = [];
-function validCart(data: unknown): CartItem[] {
+function validCart(data: unknown, products: Product[]): CartItem[] {
   if (!Array.isArray(data)) return emptyCart;
   return data.filter(
     (i): i is CartItem =>
       i &&
       typeof i === "object" &&
       products.some((p) => p.id === i.id) &&
-      [0.5, 1, 2].includes(i.size) &&
+      products.some(
+        (p) => p.id === i.id && p.variants.some((v) => v.size === i.size),
+      ) &&
       Number.isInteger(i.qty) &&
       i.qty > 0 &&
       i.qty <= 20 &&
       typeof i.plan === "boolean",
   );
 }
-function validOrders(data: unknown): Order[] {
+function validOrders(data: unknown, products: Product[]): Order[] {
   if (!Array.isArray(data)) return emptyOrders;
   return data.filter(
     (o): o is Order =>
@@ -111,7 +65,7 @@ function validOrders(data: unknown): Order[] {
       o.total >= 0 &&
       Array.isArray(o.items) &&
       o.items.length > 0 &&
-      validCart(o.items).length === o.items.length,
+      validCart(o.items, products).length === o.items.length,
   );
 }
 function Bottle({
@@ -153,12 +107,30 @@ function Bottle({
     </div>
   );
 }
-function App({ currentYear }: { currentYear: number }) {
-  const [cart, setCart] = usePersistedState("oil-cart", emptyCart, validCart);
+function App({
+  currentYear,
+  products,
+}: {
+  currentYear: number;
+  products: Product[];
+}) {
+  const validateCart = useCallback(
+    (data: unknown) => validCart(data, products),
+    [products],
+  );
+  const validateOrders = useCallback(
+    (data: unknown) => validOrders(data, products),
+    [products],
+  );
+  const [cart, setCart] = usePersistedState(
+    "oil-cart",
+    emptyCart,
+    validateCart,
+  );
   const [orders, setOrders] = usePersistedState(
     "oil-orders",
     emptyOrders,
-    validOrders,
+    validateOrders,
   );
   const [panel, setPanel] = useState<
     "cart" | "checkout" | "account" | "success" | null
@@ -508,6 +480,9 @@ function App({ currentYear }: { currentYear: number }) {
             </span>
           </div>
           <div className="product-grid">
+            {!products.length && (
+              <p>No oils are available right now. Please check back soon.</p>
+            )}
             {products.map((p, i) => (
               <article className={`product-card product-${p.id}`} key={p.id}>
                 <button
@@ -559,9 +534,13 @@ function App({ currentYear }: { currentYear: number }) {
                           }))
                         }
                       >
-                        <option value={0.5}>500 ml</option>
-                        <option value={1}>1 litre</option>
-                        <option value={2}>2 litres</option>
+                        {p.variants.map((variant) => (
+                          <option key={variant.size} value={variant.size}>
+                            {variant.size < 1
+                              ? `${variant.size * 1000} ml`
+                              : `${variant.size} ${variant.size === 1 ? "litre" : "litres"}`}
+                          </option>
+                        ))}
                       </select>
                       <ChevronDown size={12} />
                     </label>
@@ -654,9 +633,12 @@ function App({ currentYear }: { currentYear: number }) {
               </p>
               <button
                 className="button primary"
+                disabled={!products.length}
                 onClick={() => {
-                  setPlans((prev) => ({ ...prev, groundnut: true }));
-                  setSelected(products[0]);
+                  const first = products[0];
+                  if (!first) return;
+                  setPlans((prev) => ({ ...prev, [first.id]: true }));
+                  setSelected(first);
                 }}
               >
                 Build your monthly ritual <ArrowUpRight size={18} />
@@ -840,9 +822,13 @@ function App({ currentYear }: { currentYear: number }) {
                         }))
                       }
                     >
-                      <option value={0.5}>500 ml</option>
-                      <option value={1}>1 litre</option>
-                      <option value={2}>2 litres</option>
+                      {selected.variants.map((variant) => (
+                        <option key={variant.size} value={variant.size}>
+                          {variant.size < 1
+                            ? `${variant.size * 1000} ml`
+                            : `${variant.size} ${variant.size === 1 ? "litre" : "litres"}`}
+                        </option>
+                      ))}
                     </select>
                   </label>
                   <div className="purchase-options">
