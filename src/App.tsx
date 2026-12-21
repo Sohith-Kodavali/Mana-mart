@@ -225,7 +225,7 @@ function App({
       window.removeEventListener("keydown", key);
       previous?.focus();
     };
-  }, [panel, selected]);
+  }, [panel, selected, setSelected]);
   function add(p: Product, plan = false) {
     const size = sizes[p.id] || 1;
     setCart((prev) => {
