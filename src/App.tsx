@@ -1,4 +1,8 @@
+"use client";
+
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { usePersistedState } from "./lib/use-persisted-state";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -18,7 +22,6 @@ import {
   ArrowLeft,
   ShieldCheck,
 } from "lucide-react";
-import "./App.css";
 
 type Product = {
   id: string;
@@ -76,15 +79,40 @@ const products: Product[] = [
   },
 ];
 const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
-const currentYear = new Date().getFullYear();
 const price = (p: Product, size: number, plan: boolean) =>
   Math.round(p.price * size * (plan ? 0.95 : 1));
-function readLocal<T>(key: string, fallback: T): T {
-  try {
-    return JSON.parse(localStorage.getItem(key) || "null") ?? fallback;
-  } catch {
-    return fallback;
-  }
+const emptyCart: CartItem[] = [];
+const emptyOrders: Order[] = [];
+function validCart(data: unknown): CartItem[] {
+  if (!Array.isArray(data)) return emptyCart;
+  return data.filter(
+    (i): i is CartItem =>
+      i &&
+      typeof i === "object" &&
+      products.some((p) => p.id === i.id) &&
+      [0.5, 1, 2].includes(i.size) &&
+      Number.isInteger(i.qty) &&
+      i.qty > 0 &&
+      i.qty <= 20 &&
+      typeof i.plan === "boolean",
+  );
+}
+function validOrders(data: unknown): Order[] {
+  if (!Array.isArray(data)) return emptyOrders;
+  return data.filter(
+    (o): o is Order =>
+      o &&
+      typeof o.id === "string" &&
+      typeof o.name === "string" &&
+      typeof o.date === "string" &&
+      Number.isFinite(Date.parse(o.date)) &&
+      typeof o.total === "number" &&
+      Number.isFinite(o.total) &&
+      o.total >= 0 &&
+      Array.isArray(o.items) &&
+      o.items.length > 0 &&
+      validCart(o.items).length === o.items.length,
+  );
 }
 function Bottle({
   product,
@@ -125,22 +153,12 @@ function Bottle({
     </div>
   );
 }
-function App() {
-  const [cart, setCart] = useState<CartItem[]>(() => {
-    const data = readLocal<CartItem[]>("oil-cart", []);
-    return Array.isArray(data)
-      ? data.filter(
-          (i) =>
-            products.some((p) => p.id === i.id) &&
-            [0.5, 1, 2].includes(i.size) &&
-            Number.isInteger(i.qty) &&
-            i.qty > 0 &&
-            i.qty <= 20,
-        )
-      : [];
-  });
-  const [orders, setOrders] = useState<Order[]>(() =>
-    readLocal("oil-orders", []),
+function App({ currentYear }: { currentYear: number }) {
+  const [cart, setCart] = usePersistedState("oil-cart", emptyCart, validCart);
+  const [orders, setOrders] = usePersistedState(
+    "oil-orders",
+    emptyOrders,
+    validOrders,
   );
   const [panel, setPanel] = useState<
     "cart" | "checkout" | "account" | "success" | null
@@ -167,12 +185,6 @@ function App() {
   );
   const shipping = subtotal >= 999 || !cart.length ? 0 : 60;
   const total = subtotal + shipping;
-  useEffect(() => {
-    localStorage.setItem("oil-cart", JSON.stringify(cart));
-  }, [cart]);
-  useEffect(() => {
-    localStorage.setItem("oil-orders", JSON.stringify(orders));
-  }, [orders]);
   useEffect(() => {
     if (!toast) return;
     const t = setTimeout(() => setToast(""), 2600);
@@ -445,10 +457,12 @@ function App() {
             </div>
           </div>
           <div className="hero-image">
-            <img
+            <Image
               src="/images/hero.webp"
               alt="Golden cooking oils in glass bottles, with seeds and soft botanical shadows"
-              fetchPriority="high"
+              fill
+              sizes="(max-width: 600px) 100vw, 50vw"
+              preload
             />
             <span className="image-caption">
               FROM A GOOD SEED, TO A GOOD MEAL.
@@ -743,9 +757,7 @@ function App() {
           </div>
         </div>
         <div className="footer-bottom">
-          <span>
-            © {currentYear} Mana Mart · Logo placeholder
-          </span>
+          <span>© {currentYear} Mana Mart · Logo placeholder</span>
           <span>Made with care. Designed for everyday.</span>
         </div>
         <p className="prototype-disclaimer">

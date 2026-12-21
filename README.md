@@ -1,19 +1,25 @@
 # Mana Mart — oil store prototype
 
-English-only React + TypeScript + Vite storefront. The selected design is Quiet Botanical: pale sage, warm ivory, olive and amber, with a serif headline system. Alternative visual studies are available at `/design-directions.html`.
+English-only Next.js App Router + React + TypeScript storefront. The selected design is Quiet Botanical: pale sage, warm ivory, olive and amber, with a serif headline system. Alternative visual studies are available at `/design-directions.html`.
 
 ## Run
 
 ```sh
 npm install
-npm run dev -- --host 127.0.0.1
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open http://127.0.0.1:5173. Use `npm run build` for production output in `dist`, `npm run lint` for linting and `npx playwright test` for end-to-end checks. The test configuration uses installed Microsoft Edge. Screenshots are saved to `screenshots/`.
+Open http://127.0.0.1:5173. Use `npm run build` followed by `npm start` for production, and `npm run lint` and `npm run typecheck` for static checks. After building, stop any running server and run `npm test` for end-to-end checks against the production server. The test configuration uses installed Microsoft Edge. Screenshots are saved to `screenshots/`.
 
 ## Deploy the prototype
 
-Import `Sohith-Kodavali/Mana-mart` into your hosting provider. This is a Vite project: install with `npm ci`, build with `npm run build`, and publish the `dist` directory. No environment variables or external integrations are required for this prototype. Use a hosting Node.js version that satisfies the installed Vite release (Node 22.12+ or Node 24 is suitable).
+Import `Sohith-Kodavali/Mana-mart` into Vercel. Choose the Next.js framework, install with `npm ci`, and build with `npm run build`. Keep the standard Next.js output (`.next`); do not select `dist`. The checked-in `vercel.json` sets these values, including overriding an earlier Vite preset. Node.js 24 is suitable. No environment variables or external integrations are required for this prototype. Other hosts must support a Next.js server, rather than uploading the build as static files.
+
+## Framework choice
+
+The storefront migrated from Vite to Next.js for pre-rendered content, page metadata, responsive image optimization and a place for future server-side payment and database endpoints. Cart and demo order history remain browser-local and survive the migration. No payment or database service has been connected.
+
+Documented commerce examples include [Ruggable](https://vercel.com/customers/how-ruggable-saw-more-organic-clicks-by-optimizing-their-frontend), [Sonos](https://vercel.com/customers/how-sonos-amplified-their-devex) and [Cozey](https://vercel.com/customers/how-cozey-turns-its-operators-into-software-builders-on-vercel). Their case studies describe Next.js on Vercel. Vite is also valid commerce tooling: [Shopify documented using it for Hydrogen](https://shopify.engineering/developer-experience-with-hydrogen-and-vite). Vercel is hosting; Next.js is the application framework; Vite is build tooling. This choice fits the planned custom store and does not by itself implement production commerce or guarantee search rankings.
 
 ## Store features
 

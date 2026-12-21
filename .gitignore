@@ -17,6 +17,10 @@ test-results
 playwright-report
 dist
 dist-ssr
+.next/
+.vercel/
+out/
+*.tsbuildinfo
 *.local
 
 # Editor directories and files

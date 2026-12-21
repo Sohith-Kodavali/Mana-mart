@@ -68,7 +68,7 @@ test("demo checkout validates delivery and saves an order that can be reordered"
   await page.getByLabel("City / town").fill("Hyderabad");
   await page.getByLabel("Pincode").fill("110001");
   await page.getByRole("button", { name: /Place demo order/ }).click();
-  await expect(page.getByRole("alert")).toContainText(
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
     "Andhra Pradesh and Telangana",
   );
   await page.getByLabel("Pincode").fill("500001");
