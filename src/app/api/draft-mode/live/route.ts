@@ -13,15 +13,16 @@ export async function GET(request: Request) {
       let closed = false;
       let subscription: { unsubscribe: () => void } | undefined;
       let timeout: ReturnType<typeof setTimeout>;
-      const close = () => {
+      const close = (closeStream = true) => {
         if (closed) return;
         closed = true;
         subscription?.unsubscribe();
         clearTimeout(timeout);
-        request.signal.removeEventListener("abort", close);
-        controller.close();
+        request.signal.removeEventListener("abort", onAbort);
+        if (closeStream) controller.close();
       };
-      cleanup = close;
+      const onAbort = () => close();
+      cleanup = () => close(false);
       subscription = client
         .withConfig({ token, useCdn: false })
         .live.events({ includeDrafts: true })
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
           },
         });
       timeout = setTimeout(close, 25000);
-      request.signal.addEventListener("abort", close, { once: true });
+      request.signal.addEventListener("abort", onAbort, { once: true });
       if (request.signal.aborted) close();
     },
     cancel() {
