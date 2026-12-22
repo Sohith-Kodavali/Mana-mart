@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   let response = NextResponse.next({ request });
-  if (request.nextUrl.pathname.startsWith("/admin")) {
+  if (request.nextUrl.pathname.startsWith("/admin") || request.nextUrl.pathname.startsWith("/packing")) {
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
@@ -40,6 +40,7 @@ export const config = {
     "/account/:path*",
     "/auth/:path*",
     "/admin/:path*",
+    "/packing/:path*",
     "/checkout/:path*",
   ],
 };

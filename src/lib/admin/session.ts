@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import generated from "../../../.generated/admin-session.json";
 
 const cookieName = "mana-admin-preview";
+const packingCookieName = "mana-packing-preview";
 const key = new TextEncoder().encode(
   process.env.ADMIN_SESSION_SECRET || generated.secret,
 );
@@ -48,4 +49,38 @@ export async function startAdminPreview() {
 
 export async function endAdminPreview() {
   (await cookies()).set(cookieName, "", { ...options, maxAge: 0 });
+}
+
+export async function isPackingPreview() {
+  const token = (await cookies()).get(packingCookieName)?.value;
+  if (!token) return false;
+  try {
+    const { payload } = await jwtVerify(token, key, {
+      algorithms: ["HS256"],
+      issuer: "mana-mart",
+      audience: "packing-preview",
+    });
+    return payload.scope === "packing";
+  } catch {
+    return false;
+  }
+}
+
+export async function requirePackingPreview() {
+  if (!(await isPackingPreview())) redirect("/packing/login");
+}
+
+export async function startPackingPreview() {
+  const token = await new SignJWT({ scope: "packing" })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuer("mana-mart")
+    .setAudience("packing-preview")
+    .setIssuedAt()
+    .setExpirationTime("2h")
+    .sign(key);
+  (await cookies()).set(packingCookieName, token, { ...options, path: "/packing" });
+}
+
+export async function endPackingPreview() {
+  (await cookies()).set(packingCookieName, "", { ...options, path: "/packing", maxAge: 0 });
 }
