@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, ChartNoAxesCombined, ClipboardList, Film, LayoutDashboard, Package, Repeat2, Users } from "lucide-react";
+import { Boxes, ChartNoAxesCombined, ClipboardList, Film, LayoutDashboard, Megaphone, Package, Repeat2, Users } from "lucide-react";
 
 const adminLinks = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
@@ -12,6 +12,7 @@ const adminLinks = [
   { href: "/admin/inventory", label: "Inventory", icon: Boxes },
   { href: "/admin/plans", label: "Monthly plans", icon: Repeat2 },
   { href: "/admin/analytics", label: "Analytics", icon: ChartNoAxesCombined },
+  { href: "/admin/meta-ads", label: "Meta ads", icon: Megaphone },
   { href: "/admin/content", label: "Website content", icon: Film },
 ];
 const packingLinks = [

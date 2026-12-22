@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Boxes, ClipboardList, Package, Repeat2, Users } from "lucide-react";
+import { ArrowUpRight, Boxes, ClipboardList, Megaphone, Package, Repeat2, Users } from "lucide-react";
 import { getCatalogue } from "../../../../lib/supabase/catalogue";
 import { PageHeading, SetupNotice } from "../workspace-ui";
 
@@ -9,6 +9,7 @@ const sections = [
   { href: "/admin/products", label: "Products", description: "Browse the current product catalogue.", icon: Package },
   { href: "/admin/inventory", label: "Inventory", description: "Check stock and the packing queue.", icon: Boxes },
   { href: "/admin/plans", label: "Monthly plans", description: "Manage repeat deliveries when plans go live.", icon: Repeat2 },
+  { href: "/admin/meta-ads", label: "Meta ads", description: "Prepare Facebook and Instagram campaigns.", icon: Megaphone },
 ];
 
 export default async function AdminPage() {

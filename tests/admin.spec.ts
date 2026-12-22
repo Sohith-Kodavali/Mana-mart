@@ -92,9 +92,49 @@ test("packing staff use a separate workspace without admin pages", async ({ page
   await expect(page.getByRole("button", { name: "Mark packed" })).toHaveCount(2);
   await navigation.getByRole("link", { name: "Stock view" }).click();
   await expect(page.getByRole("heading", { name: "Stock view" })).toBeVisible();
+  await page.goto("/packing/orders/DEMO-1004");
+  await expect(page.getByRole("heading", { name: "Recipient details" })).toBeVisible();
+  await expect(page.getByText("Address line 1")).toBeVisible();
+  await expect(page.getByText("Payment status")).toBeVisible();
+  await expect(page.getByText("Tracking number")).toBeVisible();
+  await page.getByLabel("Correct oil and bottle size").check();
   await page.goto("/admin/customers");
   await expect(page).toHaveURL(/\/admin\/login$/);
   expect((await context.cookies()).some(cookie => cookie.name === "mana-packing-preview")).toBe(true);
+});
+
+test("admin can prepare a product draft without changing the public catalogue", async ({ page }, testInfo) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Admin password").fill("2026");
+  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/products/groundnut");
+  await page.getByLabel("Product name").fill("Draft groundnut oil");
+  await page.getByLabel("1 litre").fill("475");
+  await page.getByRole("button", { name: "Save draft" }).click();
+  await expect(page.getByRole("status")).toContainText("Draft saved on this device");
+  await page.reload();
+  await expect(page.getByLabel("Product name")).toHaveValue("Draft groundnut oil");
+  await expect(page.getByLabel("1 litre")).toHaveValue("475");
+  await page.screenshot({ path: `screenshots/${testInfo.project.name}-product-editor.png`, fullPage: true });
+  await page.goto("/");
+  await expect(page.getByText("Draft groundnut oil")).toHaveCount(0);
+});
+
+test("Meta campaign ideas save as drafts without launching an ad", async ({ page }, testInfo) => {
+  await page.goto("/admin/login");
+  await page.getByLabel("Admin password").fill("2026");
+  await page.getByRole("button", { name: "Open dashboard" }).click();
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.goto("/admin/meta-ads");
+  await page.getByLabel("Campaign name").fill("Launch in Telugu states");
+  await page.getByLabel("Daily budget (₹)").fill("500");
+  await page.getByRole("button", { name: "Save campaign draft" }).click();
+  await expect(page.getByRole("status")).toContainText("No ad was launched");
+  await page.reload();
+  await expect(page.getByText("Launch in Telugu states")).toBeVisible();
+  await expect(page.getByText("Not connected").first()).toBeVisible();
+  await page.screenshot({ path: `screenshots/${testInfo.project.name}-meta-ads.png`, fullPage: true });
 });
 
 test("a forged admin cookie does not open the dashboard", async ({
